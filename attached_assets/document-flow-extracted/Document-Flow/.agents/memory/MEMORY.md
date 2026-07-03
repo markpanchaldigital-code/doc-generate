@@ -1,0 +1,2 @@
+- [LML Portal zod server dep](lml-portal-zod.md) — api-server needs `zod` in its own dependencies even though api-zod lib has it; esbuild bundles don't share peer deps.
+- [LML Portal react-pdf vite](lml-portal-react-pdf.md) — @react-pdf/renderer needs `optimizeDeps.include` in vite.config.ts to avoid CJS interop errors in Vite 7.
