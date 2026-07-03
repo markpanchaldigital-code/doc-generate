@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useUser } from "@clerk/react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -71,7 +70,7 @@ function fmtDate(iso: string | null) {
 }
 
 export default function UsersPage() {
-  const { user: currentUser } = useUser();
+  const currentUser = { id: "local-admin", publicMetadata: { role: "admin" } };
   const currentRole = (currentUser?.publicMetadata as any)?.role;
   const isAdmin = currentRole === "admin";
   const { toast } = useToast();

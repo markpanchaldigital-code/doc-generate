@@ -1,0 +1,1 @@
+- [Restoring a project from a zip export](restoring-from-zip-export.md) — exported zips can have stale/stub openapi.yaml while generated codegen output is still complete; use the generated files directly instead of re-deriving the spec.

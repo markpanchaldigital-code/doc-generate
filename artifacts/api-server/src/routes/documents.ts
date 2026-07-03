@@ -10,10 +10,7 @@ import {
   UpdateDocumentBody,
   DeleteDocumentParams,
 } from "@workspace/api-zod";
-import {
-  DOCUMENT_TYPE_BY_KEY,
-  generateReference,
-} from "../lib/documentTypes";
+import { DOCUMENT_TYPE_BY_KEY, generateDocNumber } from "../lib/documentTypes";
 
 const router: IRouter = Router();
 
@@ -93,7 +90,11 @@ router.post("/documents", async (req: Request, res: Response) => {
     return;
   }
 
-  const reference = generateReference(body.type);
+  const [{ count }] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(documentsTable)
+    .where(eq(documentsTable.type, body.type));
+  const reference = generateDocNumber(body.type, (count ?? 0) + 1);
   const title = body.title?.trim() || `${def.label} for ${company.name}`;
 
   const [row] = await db
