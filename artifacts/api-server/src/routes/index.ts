@@ -1,6 +1,7 @@
 import { Router, type IRouter, type ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
 import healthRouter from "./health";
+import storageRouter from "./storage";
 import companiesRouter from "./companies";
 import documentTypesRouter from "./documentTypes";
 import documentsRouter from "./documents";
@@ -13,6 +14,7 @@ import customersRouter from "./customers";
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(storageRouter);
 router.use(companiesRouter);
 router.use(documentTypesRouter);
 router.use(documentsRouter);

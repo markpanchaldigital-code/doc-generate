@@ -654,3 +654,33 @@ export const GetActivityTimelineResponseItem = zod.object({
 export const GetActivityTimelineResponse = zod.array(
   GetActivityTimelineResponseItem,
 );
+
+/**
+ * @summary Object storage — presigned upload URL
+ */
+export const RequestUploadUrlBody = zod.object({
+  name: zod.string().min(1),
+  size: zod.number().int().min(1),
+  contentType: zod.string().min(1),
+});
+
+export const RequestUploadUrlResponse = zod.object({
+  uploadURL: zod.string(),
+  objectPath: zod.string(),
+  metadata: zod
+    .object({
+      name: zod.string().min(1),
+      size: zod.number().int().min(1),
+      contentType: zod.string().min(1),
+    })
+    .optional(),
+});
+
+export const GetPublicObjectParams = zod.object({
+  filePath: zod.string(),
+});
+
+export const GetStorageObjectParams = zod.object({
+  objectPath: zod.string(),
+});
+

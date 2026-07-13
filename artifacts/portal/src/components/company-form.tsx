@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -6,8 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CompanyInput } from "@/api-client-react";
-import { Building2, Save } from "lucide-react";
+import { Building2, Save, Upload, X, Loader2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { useUpload } from "@workspace/object-storage-web";
 
 const companySchema = z.object({
   name: z.string().min(1, "Company name is required"),
@@ -41,6 +43,8 @@ interface CompanyFormProps {
 }
 
 export function CompanyForm({ initialData, onSubmit, isSubmitting }: CompanyFormProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const form = useForm<CompanyFormValues>({
     resolver: zodResolver(companySchema),
     defaultValues: {
@@ -69,6 +73,24 @@ export function CompanyForm({ initialData, onSubmit, isSubmitting }: CompanyForm
 
   const logoUrl = form.watch("logoUrl");
   const brandColor = form.watch("brandColor");
+
+  const { uploadFile, isUploading } = useUpload({
+    onSuccess: (response) => {
+      form.setValue("logoUrl", `/api/storage${response.objectPath}`, { shouldDirty: true });
+      form.clearErrors("logoUrl");
+    },
+  });
+
+  const handleLogoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      form.setError("logoUrl", { message: "Please select an image file (PNG, JPG, SVG, etc.)" });
+      return;
+    }
+    await uploadFile(file);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
   return (
     <Form {...form}>
@@ -246,19 +268,65 @@ export function CompanyForm({ initialData, onSubmit, isSubmitting }: CompanyForm
                   name="logoUrl"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Logo URL</FormLabel>
+                      <FormLabel>Company Logo</FormLabel>
                       <FormControl>
                         <div className="flex gap-4 items-start">
-                          <div className="w-16 h-16 rounded-md border flex-shrink-0 flex items-center justify-center bg-muted overflow-hidden">
+                          <div className="w-20 h-20 rounded-lg border-2 border-dashed flex-shrink-0 flex items-center justify-center bg-muted overflow-hidden relative group">
                             {logoUrl ? (
-                              <img src={logoUrl} alt="Logo preview" className="max-w-full max-h-full object-contain" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                              <>
+                                <img
+                                  src={logoUrl}
+                                  alt="Logo preview"
+                                  className="max-w-full max-h-full object-contain"
+                                  onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => field.onChange("")}
+                                  className="absolute top-1 right-1 bg-black/60 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                                  title="Remove logo"
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                              </>
                             ) : (
-                              <Building2 className="w-6 h-6 text-muted-foreground" />
+                              <Building2 className="w-8 h-8 text-muted-foreground" />
                             )}
                           </div>
-                          <div className="flex-1">
-                            <Input placeholder="https://example.com/logo.png" {...field} />
-                            <FormDescription>URL to a publicly accessible image</FormDescription>
+                          <div className="flex-1 space-y-2">
+                            <input
+                              ref={fileInputRef}
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={handleLogoFileChange}
+                            />
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={isUploading}
+                              onClick={() => fileInputRef.current?.click()}
+                              className="w-full"
+                            >
+                              {isUploading ? (
+                                <>
+                                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                  Uploading…
+                                </>
+                              ) : (
+                                <>
+                                  <Upload className="mr-2 h-4 w-4" />
+                                  {logoUrl ? "Replace Logo" : "Upload Logo"}
+                                </>
+                              )}
+                            </Button>
+                            <Input
+                              placeholder="or paste a URL: https://example.com/logo.png"
+                              {...field}
+                              className="text-xs"
+                            />
+                            <FormDescription>PNG, JPG, or SVG. Appears on generated PDFs.</FormDescription>
                           </div>
                         </div>
                       </FormControl>
