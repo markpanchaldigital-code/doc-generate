@@ -33,9 +33,9 @@ const wasteStyles = StyleSheet.create({
   hdrRight: { flex: 1, alignItems: 'center' },
   coName: { fontSize: 12, fontFamily: 'Helvetica-Bold', color: '#000080' },
   coAddr: { fontSize: 8, color: '#000080' },
-  docTitle: { fontSize: 13, fontFamily: 'Helvetica-Bold', color: '#111', textAlign: 'center' },
-  docSubtitle: { fontSize: 10, fontFamily: 'Helvetica-Bold', color: '#000080', marginTop: 2, textAlign: 'center' },
-  reprintLabel: { fontSize: 12, fontFamily: 'Helvetica-Bold', color: '#111', marginTop: 4, textAlign: 'center' },
+  docTitle: { fontSize: 16, fontFamily: 'Helvetica-Bold', color: '#111', textAlign: 'center' },
+  docSubtitle: { fontSize: 13, fontFamily: 'Helvetica-Bold', color: '#111', marginBottom: 1, textAlign: 'center' },
+  reprintLabel: { fontSize: 15, fontFamily: 'Helvetica-Bold', color: '#111', marginTop: 8, textAlign: 'center', letterSpacing: 1 },
   divider: { borderBottomWidth: 1, borderBottomColor: '#000080', marginVertical: 5 },
   
   // Top info grid
@@ -146,6 +146,7 @@ function WasteDoc({ document: doc, company }: { document: DocType; company: Comp
           {company.logoUrl && <Text style={wasteStyles.coName}>{company.name}</Text>}
           {addr ? <Text style={wasteStyles.coAddr}>{addr}</Text> : null}
           {company.phone ? <Text style={wasteStyles.coAddr}>Tel: {company.phone}</Text> : null}
+          {company.email ? <Text style={wasteStyles.coAddr}>Email: {company.email}</Text> : null}
           {company.eaPermitNo ? <Text style={wasteStyles.coAddr}>EA Permit No: {company.eaPermitNo}</Text> : null}
           {company.wasteLicense ? <Text style={wasteStyles.coAddr}>Waste Carrier License: {company.wasteLicense}</Text> : null}
           {company.siteLicenceNo ? <Text style={wasteStyles.coAddr}>Site License: {company.siteLicenceNo}</Text> : null}
@@ -159,7 +160,7 @@ function WasteDoc({ document: doc, company }: { document: DocType; company: Comp
           ) : (
             <Text style={wasteStyles.docTitle}>Weighbridge Ticket</Text>
           )}
-          {d.isReprint ? <Text style={wasteStyles.reprintLabel}>REPRINT</Text> : null}
+          {isWTN ? <Text style={wasteStyles.reprintLabel}>REPRINT</Text> : null}
         </View>
       </View>
 
