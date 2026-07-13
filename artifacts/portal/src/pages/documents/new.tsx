@@ -537,7 +537,7 @@ export default function NewDocument() {
                                             categories={categories}
                                             onSelect={(p) => {
                                               const newItems = [...items];
-                                              newItems[idx] = { ...newItems[idx], description: p.name };
+                                              newItems[idx] = { ...newItems[idx], description: p.name, productId: p.id, ewcCode: p.ewcCode ?? '' };
                                               updateFormData(field.key, newItems);
                                             }}
                                           />

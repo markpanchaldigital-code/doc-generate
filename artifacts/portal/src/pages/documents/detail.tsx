@@ -3,6 +3,7 @@ import {
   useGetDocument, 
   useUpdateDocument,
   useDeleteDocument,
+  useListProducts,
   getGetDocumentQueryKey,
   getListDocumentsQueryKey,
   getGetCompanyStatsQueryKey,
@@ -41,6 +42,7 @@ export default function DocumentDetail() {
   const { data: document, isLoading } = useGetDocument(id, {
     query: { enabled: !!id, queryKey: getGetDocumentQueryKey(id) }
   });
+  const { data: products = [] } = useListProducts();
 
   const updateDocument = useUpdateDocument();
   const deleteDocument = useDeleteDocument();
@@ -136,7 +138,7 @@ export default function DocumentDetail() {
           )}
 
           <PDFDownloadLink
-            document={<DocumentPDF document={document} company={document.company} />}
+            document={<DocumentPDF document={document} company={document.company} products={products} />}
             fileName={`${document.reference}.pdf`}
           >
             {/* @ts-ignore */}
@@ -173,7 +175,7 @@ export default function DocumentDetail() {
 
       <div className="flex-1 bg-muted/30 border rounded-xl overflow-hidden shadow-inner">
         <PDFViewer width="100%" height="100%" className="border-0">
-          <DocumentPDF document={document} company={document.company} />
+          <DocumentPDF document={document} company={document.company} products={products} />
         </PDFViewer>
       </div>
     </div>
