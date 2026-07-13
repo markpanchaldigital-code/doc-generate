@@ -1,15 +1,16 @@
-# [Project name]
+# LML CRM — Document Generation Portal
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A CRM for Leicester Metals Ltd: manage companies, customers, and products, and generate business documents (invoices, delivery notes, weighbridge tickets, waste transfer notes, remittance advice).
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- Workflow `artifacts/portal: web` — runs the React portal (dev port from artifact config)
+- Workflow `artifacts/api-server: API Server` — runs the Express API (port 8080, mounted at `/api`)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Required env: `DATABASE_URL` — Postgres connection string (already provisioned)
 
 ## Stack
 
@@ -22,15 +23,21 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/portal` — React/Vite frontend (dashboard, companies, customers, products, documents)
+- `artifacts/api-server` — Express API (routes under `src/routes`)
+- `lib/db` — Drizzle schema (companies, customers, products, documents, categories, document types)
+- `lib/api-spec/openapi.yaml` — source of truth for API contracts
+- `lib/api-client-react` — generated React Query hooks used by the portal
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Backend auto-seeds initial data on first run when the database is empty (see `artifacts/api-server/src/lib/seed.ts`).
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Dashboard with document activity, totals, and recent documents.
+- CRUD for companies, customers, products.
+- Document generation and listing (invoices, delivery notes, weighbridge tickets, waste transfer notes, remittance advice) by document type.
 
 ## User preferences
 
@@ -38,7 +45,7 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- This project was imported from GitHub with `artifacts/*` and `.replit-artifact/artifact.toml` already on disk, but the platform's artifact/workflow registry didn't know about them (fresh import = empty registry). Fix: call `verifyAndReplaceArtifactToml` on any one artifact's `artifact.toml` (even with unchanged content) to trigger full re-registration of all artifacts + workflows. See memory for details.
 
 ## Pointers
 
