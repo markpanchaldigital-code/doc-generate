@@ -239,7 +239,7 @@ export const DOCUMENT_TYPES: DocumentTypeDefinition[] = [
         label: "Unit",
         type: "select",
         required: true,
-        options: ["Tonnes", "KG"],
+        options: ["Tonnes"],
         section: "weights",
       },
       {
@@ -424,7 +424,7 @@ export const DOCUMENT_TYPES: DocumentTypeDefinition[] = [
         label: "Weight unit",
         type: "select",
         required: false,
-        options: ["Ton", "Kg", "Gram"],
+        options: ["Tonne", "Gram"],
         section: "items",
       },
       {

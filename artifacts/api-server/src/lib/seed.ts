@@ -66,9 +66,9 @@ const CATEGORIES: { name: string; products: string[] }[] = [
     products: [
       "18/8 Stainless Steel Solids",
       "Zinc Roofing Sheet",
-      "Electric Motors (Maximum 350kg Each)",
+      "Electric Motors (Maximum 0.35 Tonne Each)",
       "Fridge Motors (50/50 Mix)",
-      "Large Motors (Over 350kg)",
+      "Large Motors (Over 0.35 Tonne)",
     ],
   },
 ];
@@ -113,7 +113,7 @@ export async function seedIfEmpty() {
         cat.products.map((name) => ({
           categoryId: inserted.id,
           name,
-          unit: "kg",
+          unit: "tonne",
         })),
       );
     }

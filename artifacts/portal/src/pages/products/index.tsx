@@ -134,7 +134,7 @@ function ProductForm({
           <FormField control={form.control} name="unit" render={({ field }) => (
             <FormItem>
               <FormLabel>Unit</FormLabel>
-              <FormControl><Input placeholder="e.g. kg, tonne, each" {...field} /></FormControl>
+              <FormControl><Input placeholder="e.g. tonne, each" {...field} /></FormControl>
               <FormMessage />
             </FormItem>
           )} />
