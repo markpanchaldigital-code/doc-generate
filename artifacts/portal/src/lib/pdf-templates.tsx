@@ -30,6 +30,7 @@ const wasteStyles = StyleSheet.create({
   // Header
   hdrRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
   hdrLeft: { flex: 1 },
+  hdrCenter: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   hdrRight: { flex: 1, alignItems: 'center' },
   coName: { fontSize: 12, fontFamily: 'Helvetica-Bold', color: '#000080' },
   coAddr: { fontSize: 8, color: '#000080' },
@@ -138,18 +139,18 @@ function WasteDoc({ document: doc, company }: { document: DocType; company: Comp
       {/* ── Company header ── */}
       <View style={wasteStyles.hdrRow}>
         <View style={wasteStyles.hdrLeft}>
-          {company.logoUrl ? (
-            <Image src={company.logoUrl} style={{ width: 100, height: 45, objectFit: 'contain', marginBottom: 2 }} />
-          ) : (
-            <Text style={wasteStyles.coName}>{company.name}</Text>
-          )}
-          {company.logoUrl && <Text style={wasteStyles.coName}>{company.name}</Text>}
+          <Text style={wasteStyles.coName}>{company.name}</Text>
           {addr ? <Text style={wasteStyles.coAddr}>{addr}</Text> : null}
           {company.phone ? <Text style={wasteStyles.coAddr}>Tel: {company.phone}</Text> : null}
           {company.email ? <Text style={wasteStyles.coAddr}>Email: {company.email}</Text> : null}
           {company.eaPermitNo ? <Text style={wasteStyles.coAddr}>EA Permit No: {company.eaPermitNo}</Text> : null}
           {company.wasteLicense ? <Text style={wasteStyles.coAddr}>Waste Carrier License: {company.wasteLicense}</Text> : null}
           {company.siteLicenceNo ? <Text style={wasteStyles.coAddr}>Site License: {company.siteLicenceNo}</Text> : null}
+        </View>
+        <View style={wasteStyles.hdrCenter}>
+          {company.logoUrl ? (
+            <Image src={company.logoUrl} style={{ width: 100, height: 60, objectFit: 'contain' }} />
+          ) : null}
         </View>
         <View style={wasteStyles.hdrRight}>
           {isWTN ? (
