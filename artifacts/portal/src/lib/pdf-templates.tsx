@@ -30,11 +30,12 @@ const wasteStyles = StyleSheet.create({
   // Header
   hdrRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
   hdrLeft: { flex: 1 },
-  hdrRight: { textAlign: 'right' },
+  hdrRight: { flex: 1, alignItems: 'center' },
   coName: { fontSize: 12, fontFamily: 'Helvetica-Bold', color: '#000080' },
   coAddr: { fontSize: 8, color: '#000080' },
-  docTitle: { fontSize: 13, fontFamily: 'Helvetica-Bold', color: '#000080' },
-  docSubtitle: { fontSize: 10, fontFamily: 'Helvetica-Bold', color: '#000080', marginTop: 2 },
+  docTitle: { fontSize: 13, fontFamily: 'Helvetica-Bold', color: '#111', textAlign: 'center' },
+  docSubtitle: { fontSize: 10, fontFamily: 'Helvetica-Bold', color: '#000080', marginTop: 2, textAlign: 'center' },
+  reprintLabel: { fontSize: 12, fontFamily: 'Helvetica-Bold', color: '#111', marginTop: 4, textAlign: 'center' },
   divider: { borderBottomWidth: 1, borderBottomColor: '#000080', marginVertical: 5 },
   
   // Top info grid
@@ -117,10 +118,6 @@ function WasteDoc({ document: doc, company }: { document: DocType; company: Comp
   const isWeighbridge = doc.type === 'weighbridge_ticket';
   const items = (d.lineItems as any[]) || [];
 
-  const subtitle = isWTN
-    ? (d.transferDirection ?? 'Inward / Outward / Advice Note')
-    : 'Weighbridge Ticket / Delivery Note';
-
   const totalLineWeight = items.reduce(
     (s: number, i: any) => s + (Number(i.netWeight ?? i.quantity) || 0),
     0
@@ -154,10 +151,15 @@ function WasteDoc({ document: doc, company }: { document: DocType; company: Comp
           {company.siteLicenceNo ? <Text style={wasteStyles.coAddr}>Site License: {company.siteLicenceNo}</Text> : null}
         </View>
         <View style={wasteStyles.hdrRight}>
-          <Text style={wasteStyles.docTitle}>{isWTN ? 'Waste Transfer Note' : 'Weighbridge Ticket'}</Text>
-          <Text style={wasteStyles.docSubtitle}>{subtitle}</Text>
-          <Text style={[wasteStyles.coAddr, { marginTop: 4 }]}>Ref: {doc.reference}</Text>
-          <Text style={wasteStyles.coAddr}>Date: {fmtDate(doc.createdAt)}</Text>
+          {isWTN ? (
+            <>
+              <Text style={wasteStyles.docSubtitle}>Duty of Care</Text>
+              <Text style={wasteStyles.docTitle}>Waste Transfer Note</Text>
+            </>
+          ) : (
+            <Text style={wasteStyles.docTitle}>Weighbridge Ticket</Text>
+          )}
+          {d.isReprint ? <Text style={wasteStyles.reprintLabel}>REPRINT</Text> : null}
         </View>
       </View>
 
@@ -196,12 +198,12 @@ function WasteDoc({ document: doc, company }: { document: DocType; company: Comp
           
           <View style={wasteStyles.gridHeaderRow}>
             <Text style={wasteStyles.gridHeaderCell}>Number</Text>
-            <Text style={wasteStyles.gridHeaderCell}>{isWTN ? 'Customer Ref' : 'Acc. No'}</Text>
+            <Text style={wasteStyles.gridHeaderCell}>Acc. No</Text>
             <Text style={wasteStyles.gridHeaderCellLast}>SIC Code</Text>
           </View>
           <View style={[wasteStyles.gridValueRow, { marginBottom: 0 }]}>
-            <Text style={wasteStyles.gridValueCell}>{d.docNumber ?? ''}</Text>
-            <Text style={wasteStyles.gridValueCell}>{isWTN ? (d.customerRef ?? '') : (d.accountNo ?? '')}</Text>
+            <Text style={wasteStyles.gridValueCell}>{d.docNumber ?? doc.reference ?? ''}</Text>
+            <Text style={wasteStyles.gridValueCell}>{d.accountNo ?? d.customerRef ?? ''}</Text>
             <Text style={wasteStyles.gridValueCellLast}>{d.sicCode ?? ''}</Text>
           </View>
           {isWeighbridge && (
