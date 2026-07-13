@@ -106,6 +106,9 @@ const wasteStyles = StyleSheet.create({
   licCell: { flex: 1, fontSize: 7, color: '#333', textAlign: 'center' },
   licLabel: { fontSize: 7, fontFamily: 'Helvetica-Bold', color: '#000080', marginBottom: 2 },
   licValue: { fontSize: 7 },
+  // Advice note heading row
+  adviceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 6, marginTop: 2 },
+  adviceHeading: { fontSize: 16, fontFamily: 'Helvetica-Bold', color: '#111' },
 });
 
 function WasteDoc({ document: doc, company }: { document: DocType; company: Company }) {
@@ -159,6 +162,16 @@ function WasteDoc({ document: doc, company }: { document: DocType; company: Comp
       </View>
 
       <View style={wasteStyles.divider} />
+
+      {/* ── Advice Note heading row ── */}
+      {isWTN && (
+        <View style={wasteStyles.adviceRow}>
+          <Text style={wasteStyles.adviceHeading}>
+            {'Advice Note'}
+            {d.transferDirection ? ` \u2013 ${d.transferDirection}` : ''}
+          </Text>
+        </View>
+      )}
 
       {/* ── Top info grid ── */}
       <View style={wasteStyles.grid}>
