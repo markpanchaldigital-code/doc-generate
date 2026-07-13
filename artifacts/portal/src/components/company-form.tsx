@@ -321,11 +321,6 @@ export function CompanyForm({ initialData, onSubmit, isSubmitting }: CompanyForm
                                 </>
                               )}
                             </Button>
-                            <Input
-                              placeholder="or paste a URL: https://example.com/logo.png"
-                              {...field}
-                              className="text-xs"
-                            />
                             <FormDescription>PNG, JPG, or SVG. Appears on generated PDFs.</FormDescription>
                           </div>
                         </div>
