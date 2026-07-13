@@ -183,14 +183,6 @@ export const DOCUMENT_TYPES: DocumentTypeDefinition[] = [
         section: "header",
       },
       {
-        key: "docNumber",
-        label: "Ticket number",
-        type: "text",
-        required: false,
-        placeholder: "WB-0001",
-        section: "header",
-      },
-      {
         key: "accountNo",
         label: "Account No.",
         type: "text",
@@ -385,14 +377,6 @@ export const DOCUMENT_TYPES: DocumentTypeDefinition[] = [
         label: "Vehicle No.",
         type: "text",
         required: false,
-        section: "transfer",
-      },
-      {
-        key: "docNumber",
-        label: "Document number",
-        type: "text",
-        required: false,
-        placeholder: "WTN-0001",
         section: "transfer",
       },
       {

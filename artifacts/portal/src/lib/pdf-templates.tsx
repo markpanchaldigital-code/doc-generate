@@ -164,8 +164,6 @@ function WasteDoc({ document: doc, company }: { document: DocType; company: Comp
         </View>
       </View>
 
-      <View style={wasteStyles.divider} />
-
       {/* ── Advice Note heading row ── */}
       {isWTN && (
         <View style={wasteStyles.adviceRow}>
@@ -203,7 +201,7 @@ function WasteDoc({ document: doc, company }: { document: DocType; company: Comp
             <Text style={wasteStyles.gridHeaderCellLast}>SIC Code</Text>
           </View>
           <View style={[wasteStyles.gridValueRow, { marginBottom: 0 }]}>
-            <Text style={wasteStyles.gridValueCell}>{d.docNumber ?? doc.reference ?? ''}</Text>
+            <Text style={wasteStyles.gridValueCell}>{doc.reference ?? ''}</Text>
             <Text style={wasteStyles.gridValueCell}>{d.accountNo ?? d.customerRef ?? ''}</Text>
             <Text style={wasteStyles.gridValueCellLast}>{d.sicCode ?? ''}</Text>
           </View>
