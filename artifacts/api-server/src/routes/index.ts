@@ -8,7 +8,6 @@ import documentsRouter from "./documents";
 import dashboardRouter from "./dashboard";
 import categoriesRouter from "./categories";
 import productsRouter from "./products";
-import usersRouter from "./users";
 import customersRouter from "./customers";
 
 const router: IRouter = Router();
@@ -21,7 +20,6 @@ router.use(documentsRouter);
 router.use(dashboardRouter);
 router.use(categoriesRouter);
 router.use(productsRouter);
-router.use(usersRouter);
 router.use(customersRouter);
 
 const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
