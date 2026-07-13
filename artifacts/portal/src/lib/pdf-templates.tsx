@@ -160,7 +160,6 @@ function WasteDoc({ document: doc, company }: { document: DocType; company: Comp
           ) : (
             <Text style={wasteStyles.docTitle}>Weighbridge Ticket</Text>
           )}
-          {isWTN ? <Text style={wasteStyles.reprintLabel}>REPRINT</Text> : null}
         </View>
       </View>
 
