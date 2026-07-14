@@ -40,6 +40,7 @@ function AppRoutes() {
         </Route>
         <Route path="/documents" component={DocumentsList} />
         <Route path="/documents/new" component={NewDocument} />
+        <Route path="/documents/:id/edit" component={NewDocument} />
         <Route path="/documents/:id" component={DocumentDetail} />
         <Route component={NotFound} />
       </Switch>

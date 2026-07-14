@@ -1,14 +1,17 @@
 import { useState, useEffect, useMemo } from "react";
-import { useLocation } from "wouter";
+import { useLocation, useParams } from "wouter";
 import { 
   useListCompanies, 
   useListDocumentTypes, 
   useCreateDocument,
+  useUpdateDocument,
+  useGetDocument,
   useListProducts,
   useListCategories,
   DocumentInput,
   DocumentInputStatus,
   getListDocumentsQueryKey,
+  getGetDocumentQueryKey,
   getGetDashboardSummaryQueryKey,
   getGetCompanyStatsQueryKey
 } from "@/api-client-react";
@@ -194,21 +197,28 @@ function CustomerPicker({
 
 // ── Main Component ───────────────────────────────────────────────────────────
 export default function NewDocument() {
+  const { id: editId } = useParams<{ id?: string }>();
+  const isEditMode = !!editId;
   const [location, setLocation] = useLocation();
   const searchParams = new URLSearchParams(window.location.search);
   const initialCompanyId = searchParams.get("companyId");
   
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(isEditMode ? 3 : 1);
   const [companyId, setCompanyId] = useState<string | null>(initialCompanyId);
   const [docType, setDocType] = useState<string | null>(null);
   
   const [title, setTitle] = useState("");
   const [formData, setFormData] = useState<Record<string, any>>({});
+  const [loadedExisting, setLoadedExisting] = useState(false);
   
   const { data: companies } = useListCompanies();
   const { data: documentTypes } = useListDocumentTypes();
   const { data: products = [] } = useListProducts();
   const { data: categories = [] } = useListCategories();
+
+  const { data: existingDocument, isLoading: isLoadingExisting } = useGetDocument(editId ?? "", {
+    query: { enabled: isEditMode, queryKey: getGetDocumentQueryKey(editId ?? "") }
+  });
   
   const { data: customers = [] } = useQuery<Customer[]>({
     queryKey: ["customers"],
@@ -219,6 +229,7 @@ export default function NewDocument() {
     }
   });
   const createDocument = useCreateDocument();
+  const updateDocument = useUpdateDocument();
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -226,8 +237,19 @@ export default function NewDocument() {
   const selectedCompany = companies?.find(c => c.id === companyId);
   const selectedDocType = documentTypes?.find(d => d.key === docType);
 
+  // Prefill form state from the existing document once it's loaded.
   useEffect(() => {
-    if (selectedDocType && !title) {
+    if (isEditMode && existingDocument && !loadedExisting) {
+      setCompanyId(existingDocument.companyId);
+      setDocType(existingDocument.type);
+      setTitle(existingDocument.title);
+      setFormData((existingDocument.data as Record<string, any>) || {});
+      setLoadedExisting(true);
+    }
+  }, [isEditMode, existingDocument, loadedExisting]);
+
+  useEffect(() => {
+    if (selectedDocType && !title && !isEditMode) {
       setTitle(selectedDocType.label);
     }
   }, [selectedDocType]);
@@ -299,6 +321,33 @@ export default function NewDocument() {
       data: formData,
     };
 
+    if (isEditMode && editId) {
+      updateDocument.mutate(
+        { id: editId, data: payload },
+        {
+          onSuccess: (doc) => {
+            queryClient.invalidateQueries({ queryKey: getGetDocumentQueryKey(editId) });
+            queryClient.invalidateQueries({ queryKey: getListDocumentsQueryKey() });
+            queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
+            queryClient.invalidateQueries({ queryKey: getGetCompanyStatsQueryKey(companyId) });
+            toast({
+              title: "Document updated",
+              description: "Your changes have been saved.",
+            });
+            setLocation(`/documents/${doc.id}`);
+          },
+          onError: (err: any) => {
+            toast({
+              title: "Error updating document",
+              description: err.message,
+              variant: "destructive",
+            });
+          }
+        }
+      );
+      return;
+    }
+
     createDocument.mutate(
       { data: payload },
       {
@@ -322,6 +371,8 @@ export default function NewDocument() {
       }
     );
   };
+
+  const isSaving = createDocument.isPending || updateDocument.isPending;
 
   const renderStepIndicator = () => {
     const steps = [
@@ -356,30 +407,44 @@ export default function NewDocument() {
     );
   };
 
+  if (isEditMode && isLoadingExisting) {
+    return (
+      <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-500">
+        <div className="h-20 rounded-xl border bg-card animate-pulse" />
+        <div className="h-[400px] rounded-xl border bg-card animate-pulse" />
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-500">
       <div className="flex items-center gap-4 mb-6">
         <Button
           variant="outline"
           size="icon"
-          onClick={() => location === '/documents/new' ? setLocation('/documents') : handleBack()}
-          disabled={step === 1 && location === '/documents/new' ? false : step === 1}
+          onClick={() => {
+            if (isEditMode) { setLocation(`/documents/${editId}`); return; }
+            location === '/documents/new' ? setLocation('/documents') : handleBack();
+          }}
+          disabled={!isEditMode && step === 1 && location !== '/documents/new'}
         >
           <ArrowLeft className="w-4 h-4" />
         </Button>
         <div>
-          <h1 className="text-2xl font-bold">Create Document</h1>
-          <p className="text-muted-foreground">Follow the steps to generate a new document.</p>
+          <h1 className="text-2xl font-bold">{isEditMode ? 'Edit Document' : 'Create Document'}</h1>
+          <p className="text-muted-foreground">
+            {isEditMode ? 'Update the document details below and save your changes.' : 'Follow the steps to generate a new document.'}
+          </p>
         </div>
       </div>
 
-      {renderStepIndicator()}
+      {!isEditMode && renderStepIndicator()}
 
       <div className="bg-card border rounded-xl shadow-sm overflow-hidden min-h-[400px] flex flex-col">
         <div className="p-6 flex-1">
 
           {/* STEP 1: COMPANY */}
-          {step === 1 && (
+          {step === 1 && !isEditMode && (
             <div className="space-y-4 animate-in slide-in-from-right-4 duration-300">
               <h2 className="text-xl font-semibold mb-4">Select a Company</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -418,7 +483,7 @@ export default function NewDocument() {
           )}
 
           {/* STEP 2: DOC TYPE */}
-          {step === 2 && (
+          {step === 2 && !isEditMode && (
             <div className="space-y-4 animate-in slide-in-from-right-4 duration-300">
               <h2 className="text-xl font-semibold mb-4">Select Document Type</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -830,11 +895,15 @@ export default function NewDocument() {
         </div>
 
         <div className="p-4 border-t bg-muted/20 flex justify-between">
-          <Button variant="ghost" onClick={handleBack} disabled={step === 1}>
-            Back
+          <Button
+            variant="ghost"
+            onClick={() => isEditMode ? setLocation(`/documents/${editId}`) : handleBack()}
+            disabled={!isEditMode && step === 1}
+          >
+            {isEditMode ? 'Cancel' : 'Back'}
           </Button>
-          
-          {step < 3 ? (
+
+          {!isEditMode && step < 3 ? (
             <Button 
               onClick={handleNext} 
               disabled={(step === 1 && !companyId) || (step === 2 && !docType)}
@@ -843,19 +912,30 @@ export default function NewDocument() {
             </Button>
           ) : (
             <div className="flex gap-2">
-              <Button 
-                variant="outline" 
-                onClick={() => handleSave('draft')}
-                disabled={createDocument.isPending}
-              >
-                <Save className="w-4 h-4 mr-2" /> Save Draft
-              </Button>
-              <Button 
-                onClick={() => handleSave('generated')}
-                disabled={createDocument.isPending}
-              >
-                <Wand2 className="w-4 h-4 mr-2" /> Generate Document
-              </Button>
+              {isEditMode ? (
+                <Button
+                  onClick={() => handleSave(existingDocument?.status ?? 'generated')}
+                  disabled={isSaving}
+                >
+                  <Save className="w-4 h-4 mr-2" /> Save Changes
+                </Button>
+              ) : (
+                <>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => handleSave('draft')}
+                    disabled={isSaving}
+                  >
+                    <Save className="w-4 h-4 mr-2" /> Save Draft
+                  </Button>
+                  <Button 
+                    onClick={() => handleSave('generated')}
+                    disabled={isSaving}
+                  >
+                    <Wand2 className="w-4 h-4 mr-2" /> Generate Document
+                  </Button>
+                </>
+              )}
             </div>
           )}
         </div>

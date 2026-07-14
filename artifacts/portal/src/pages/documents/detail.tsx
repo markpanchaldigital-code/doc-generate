@@ -12,7 +12,7 @@ import {
 import { format } from "date-fns";
 import { 
   FileText, ArrowLeft, Printer, Download, Trash2, Archive, 
-  FileSignature, RefreshCw
+  FileSignature, RefreshCw, Pencil
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -121,6 +121,9 @@ export default function DocumentDetail() {
         </div>
         
         <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={() => setLocation(`/documents/${id}/edit`)}>
+            <Pencil className="w-4 h-4 mr-2" /> Edit
+          </Button>
           {document.status === 'draft' && (
             <Button onClick={() => handleStatusChange('generated')} className="bg-green-600 hover:bg-green-700 text-white">
               <FileSignature className="w-4 h-4 mr-2" /> Mark as Generated
