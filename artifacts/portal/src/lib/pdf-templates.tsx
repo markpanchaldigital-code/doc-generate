@@ -1,5 +1,5 @@
 import { Document, Page, Text, View, StyleSheet, Image } from '@react-pdf/renderer';
-import { Company, Document as DocType } from '@/api-client-react';
+import { Company, Document as DocType, Product } from '@/api-client-react';
 
 // ─── Shared helpers ────────────────────────────────────────────────────────────
 
@@ -66,10 +66,11 @@ const wasteStyles = StyleSheet.create({
   
   // Line items table
   table: { borderWidth: 1, borderColor: '#000080', marginBottom: 6 },
-  tableHdr: { flexDirection: 'row', backgroundColor: '#000080', color: '#fff', padding: 4 },
+  tableHdr: { flexDirection: 'row', backgroundColor: '#000080', color: '#fff', paddingVertical: 5, paddingHorizontal: 4, alignItems: 'center' },
   tableHdrCell: { fontSize: 8, fontFamily: 'Helvetica-Bold', color: '#fff' },
-  tableRow: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: '#000080', padding: 4 },
+  tableRow: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: '#000080', paddingVertical: 5, paddingHorizontal: 4, alignItems: 'center', minHeight: 20 },
   tableCell: { fontSize: 8 },
+  colSrNo: { width: '6%', textAlign: 'center' },
   colRef: { width: '10%' },
   colDesc: { flex: 1 },
   colPrice: { width: '10%', textAlign: 'right' },
@@ -113,11 +114,14 @@ const wasteStyles = StyleSheet.create({
   adviceHeading: { fontSize: 16, fontFamily: 'Helvetica-Bold', color: '#111' },
 });
 
-function WasteDoc({ document: doc, company }: { document: DocType; company: Company }) {
+function WasteDoc({ document: doc, company, products = [] }: { document: DocType; company: Company; products?: Product[] }) {
   const d = (doc.data ?? {}) as Record<string, any>;
   const isWTN = doc.type === 'waste_transfer_note';
   const isWeighbridge = doc.type === 'weighbridge_ticket';
   const items = (d.lineItems as any[]) || [];
+  const productsById = new Map(products.map((p) => [p.id, p]));
+  const ewcCodeFor = (item: any) =>
+    item.ewcCode ?? (item.productId ? productsById.get(item.productId)?.ewcCode : undefined) ?? '';
 
   const totalLineWeight = items.reduce(
     (s: number, i: any) => s + (Number(i.netWeight ?? i.quantity) || 0),
@@ -218,29 +222,39 @@ function WasteDoc({ document: doc, company }: { document: DocType; company: Comp
       {isWTN && (
         <View style={wasteStyles.table}>
           <View style={wasteStyles.tableHdr}>
+            <Text style={[wasteStyles.tableHdrCell, wasteStyles.colSrNo]}>Sr No</Text>
+            <Text style={[wasteStyles.tableHdrCell, wasteStyles.colRef]}>EWC Code</Text>
             <Text style={[wasteStyles.tableHdrCell, { flex: 1 }]}>Description</Text>
             <Text style={[wasteStyles.tableHdrCell, wasteStyles.colWeight]}>Gross Wt</Text>
             <Text style={[wasteStyles.tableHdrCell, wasteStyles.colWeight]}>Deduction</Text>
             <Text style={[wasteStyles.tableHdrCell, wasteStyles.colWeight]}>Net Wt</Text>
-            <Text style={[wasteStyles.tableHdrCell, wasteStyles.colPrice]}>Price/t</Text>
+            <Text style={[wasteStyles.tableHdrCell, wasteStyles.colPrice]}>£ Price/t</Text>
             <Text style={[wasteStyles.tableHdrCell, wasteStyles.colAmount]}>Amount</Text>
           </View>
           {items.map((item: any, i: number) => {
             const net = Number(item.netWeight) || 0;
-            const lineAmt = net * (Number(item.unitPrice) || 0);
             return (
               <View style={wasteStyles.tableRow} key={i}>
+                <Text style={[wasteStyles.tableCell, wasteStyles.colSrNo]}>{i + 1}</Text>
+                <Text style={[wasteStyles.tableCell, wasteStyles.colRef]}>{ewcCodeFor(item)}</Text>
                 <Text style={[wasteStyles.tableCell, { flex: 1 }]}>{item.description ?? ''}</Text>
                 <Text style={[wasteStyles.tableCell, wasteStyles.colWeight]}>{item.grossWeight != null ? String(item.grossWeight) : ''}</Text>
                 <Text style={[wasteStyles.tableCell, wasteStyles.colWeight]}>{item.deduction != null ? String(item.deduction) : ''}</Text>
                 <Text style={[wasteStyles.tableCell, wasteStyles.colWeight]}>{net > 0 ? net.toFixed(3) : ''}</Text>
                 <Text style={[wasteStyles.tableCell, wasteStyles.colPrice]}>{item.unitPrice ? fmt(item.unitPrice) : ''}</Text>
-                <Text style={[wasteStyles.tableCell, wasteStyles.colAmount]}>{net > 0 && item.unitPrice ? fmt(lineAmt) : ''}</Text>
+                <Text style={[wasteStyles.tableCell, wasteStyles.colAmount]}></Text>
               </View>
             );
           })}
+          {items.length === 0 && (
+            <View style={wasteStyles.tableRow}>
+              <Text style={[wasteStyles.tableCell, { flex: 1 }]}> </Text>
+            </View>
+          )}
           {/* Totals row */}
           <View style={[wasteStyles.tableRow, { borderTopWidth: 2, borderTopColor: '#000080', backgroundColor: '#f0f4ff' }]}>
+            <Text style={[wasteStyles.tableCell, wasteStyles.colSrNo]} />
+            <Text style={[wasteStyles.tableCell, wasteStyles.colRef]} />
             <Text style={[wasteStyles.tableCell, { flex: 1, fontFamily: 'Helvetica-Bold' }]}>Totals ({d.weightUnit ?? 'Ton'})</Text>
             <Text style={[wasteStyles.tableCell, wasteStyles.colWeight, { fontFamily: 'Helvetica-Bold' }]}>
               {items.reduce((s: number, i: any) => s + (Number(i.grossWeight) || 0), 0).toFixed(3)}
@@ -256,11 +270,6 @@ function WasteDoc({ document: doc, company }: { document: DocType; company: Comp
               {fmt(items.reduce((s: number, i: any) => s + ((Number(i.netWeight) || 0) * (Number(i.unitPrice) || 0)), 0))}
             </Text>
           </View>
-          {items.length === 0 && (
-            <View style={wasteStyles.tableRow}>
-              <Text style={[wasteStyles.tableCell, { flex: 1 }]}> </Text>
-            </View>
-          )}
         </View>
       )}
 
@@ -806,13 +815,14 @@ function RemittancePDF({ document: doc, company }: { document: DocType; company:
 interface DocumentPDFProps {
   document: DocType;
   company: Company;
+  products?: Product[];
 }
 
-export function DocumentPDF({ document: doc, company }: DocumentPDFProps) {
+export function DocumentPDF({ document: doc, company, products = [] }: DocumentPDFProps) {
   const type = doc.type;
   let page;
   if (type === 'waste_transfer_note' || type === 'weighbridge_ticket') {
-    page = <WasteDoc document={doc} company={company} />;
+    page = <WasteDoc document={doc} company={company} products={products} />;
   } else if (type === 'delivery_note') {
     page = <DeliveryNotePDF document={doc} company={company} />;
   } else if (type === 'invoice') {

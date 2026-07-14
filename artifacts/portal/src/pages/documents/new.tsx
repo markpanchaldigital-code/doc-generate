@@ -39,7 +39,7 @@ import { getIcon } from "@/lib/icon-map";
 import { cn } from "@/lib/utils";
 
 // ── Product Picker combobox ──────────────────────────────────────────────────
-interface Product { id: string; name: string; unit?: string | null; categoryId?: string | null; }
+interface Product { id: string; name: string; unit?: string | null; categoryId?: string | null; ewcCode?: string | null; }
 interface Category { id: string; name: string; }
 
 function ProductPicker({
